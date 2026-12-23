@@ -30,3 +30,24 @@ test("standalone Kana demo works without contacting a backend", async ({ page })
   await expect(page.getByRole("link", { name: "Project license" })).toBeVisible();
   expect(externalRequests).toEqual([]);
 });
+
+test("Vietnamese interface works on a narrow screen and keeps progress when switching language", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tiếng Việt" }).click();
+  await expect(page.getByRole("heading", { name: "Luyện bảng chữ Kana" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  const input = page.getByRole("textbox", { name: "Cách đọc Romaji" });
+  await input.fill("a");
+  await page.getByRole("button", { name: "Kiểm tra", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Đúng: あ = a.");
+  await expect(input).toBeFocused();
+  await expect(page.getByText("Điểm: 1 / 92")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.reload();
+  await expect(page.getByText("Điểm: 1 / 92")).toBeVisible();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByText("Score: 1 / 92")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByTestId("current-kana")).toHaveText("い");
+});
