@@ -69,3 +69,38 @@ test("Kana works without an account and does not reward blank answers", async ({
   await page.getByRole("button", { name: "Hiragana", exact: true }).click();
   await expect(page.getByTestId("current-kana")).toHaveText("き");
 });
+
+test("guest Kana progress survives reload and allows focused review and reset", async ({ page }) => {
+  await page.goto("/learn/kana");
+  const answer = page.getByRole("textbox", { name: "Romaji" });
+  const current = page.getByTestId("current-kana");
+  await expect(current).toHaveText("あ");
+  await answer.fill("a");
+  await answer.press("Enter");
+  await expect(current).toHaveText("い");
+  await answer.fill("wrong");
+  await answer.press("Enter");
+  await expect(page.getByText("Score: 1 / 92")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review missed (1)" })).toBeEnabled();
+
+  await page.reload();
+  await expect(page.getByText("Score: 1 / 92")).toBeVisible();
+  await expect(current).toHaveText("う");
+  await page.getByRole("button", { name: "Review missed (1)" }).click();
+  await expect(current).toHaveText("い");
+  await answer.fill("i");
+  await answer.press("Enter");
+  await expect(page.getByText("All missed characters in this script have been reviewed.")).toBeVisible();
+  await expect(page.getByText("Score: 2 / 92")).toBeVisible();
+  await page.getByRole("button", { name: "All characters" }).click();
+  await expect(current).toHaveText("う");
+
+  await page.getByRole("button", { name: "Reset local progress" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("Score: 2 / 92")).toBeVisible();
+  await page.getByRole("button", { name: "Reset local progress" }).click();
+  await page.getByRole("button", { name: "Yes, reset" }).click();
+  await page.reload();
+  await expect(page.getByText("Score: 0 / 92")).toBeVisible();
+  await expect(current).toHaveText("あ");
+});

@@ -25,7 +25,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), then select **Try Kana without an account**. The trainer supports all 46 basic hiragana and 46 basic katakana, provides feedback, and counts distinct correct answers. It does not persist progress without a configured backend.
+Open [http://localhost:3000](http://localhost:3000), then select **Try Kana without an account**. The trainer supports all 46 basic hiragana and 46 basic katakana, provides feedback, and counts distinct correct answers. The no-account trainer keeps progress and missed characters in local browser storage when available, lets you review mistakes by script, and provides a reset option. Nothing from this guest practice is sent to the backend.
 
 The included data is a small starter fixture. Additional learning modules need a test Supabase project; they are not a complete N1 question bank.
 
