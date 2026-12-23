@@ -74,3 +74,11 @@ pnpm db:seed
 - 401 in API routes: ensure user is signed in anonymously or with magic link.
 - Zod env parse error: missing env values in `.env.local`.
 - Empty module pages: run migrations and seed against your Supabase DB.
+
+## License and third-party content
+
+The project's original software and associated original technical documentation are licensed under the [MIT License](LICENSE). Third-party data, language-learning materials, media, dependencies, and their notices are not relicensed under MIT. They retain their respective licenses and attribution requirements; consult the [content source manifest](data/sources/content-sources.json) and the original source before redistributing individual content assets. Where a source license or attribution is uncertain, do not redistribute that material until it has been verified.
+
+## Maintenance
+
+This repository was reopened on 2026-12-23 after a period of archival. Initial maintenance priorities are reproducing the local setup, verifying data licenses and attribution, running the existing test suite, and documenting fixes. Issues and contributions are welcome; please include reproduction steps and avoid sharing personal learning records, credentials, or other sensitive data.
