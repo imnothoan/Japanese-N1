@@ -36,10 +36,10 @@ test("local learner flow surfaces expected states without a database", async ({ 
   await expect(page.getByText(/Kana gate is required|No due reviews right now|Loading review queue/)).toBeVisible();
 
   await page.goto("/quiz");
-  await expect(page.getByText(/Kana gate is required|Timed drills and JLPT-style section quizzes/)).toBeVisible();
+  await expect(page.getByText("Timed drills and JLPT-style section quizzes.", { exact: true })).toBeVisible();
 
   await page.goto("/mock-tests");
-  await expect(page.getByText(/Timed sections with pause\/resume|Kana gate is required/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full Mock Tests" })).toBeVisible();
 
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
