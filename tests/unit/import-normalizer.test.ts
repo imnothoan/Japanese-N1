@@ -7,15 +7,12 @@ describe("normalizeContentBatch", () => {
       { term: " 学生 ", reading: " がくせい ", meaning: " student ", jlpt_level: "n5" },
       { term: "学生", reading: "がくせい", meaning: "student", jlpt_level: "N5" },
       { term: "", reading: "せんせい", meaning: "teacher", jlpt_level: "N5" },
-    ]);
+      { term: "先生", reading: "せんせい", meaning: "teacher", jlpt_level: "n5" },
+      { term: "約束", reading: "やくそく", meaning: "promise", jlpt_level: "n3" },
+    ], { sourceLicense: "CC BY 4.0" });
 
-    expect(result.rows).toHaveLength(1);
-    expect(result.rows[0]).toMatchObject({
-      term: "学生",
-      reading: "がくせい",
-      meaning: "student",
-      jlpt_level: "N5",
-    });
+    expect(result.rows).toHaveLength(3);
+    expect(result.rows[0]).toMatchObject({ term: "学生", reading: "がくせい", meaning: "student", jlpt_level: "N5" });
     expect(result.report.duplicates).toBe(1);
     expect(result.report.missingRequired).toBe(1);
   });
@@ -24,7 +21,7 @@ describe("normalizeContentBatch", () => {
     const reading = normalizeContentBatch("reading", [
       { title: "Easy", content: "A", jlpt_level: "n4", questions: [] },
       { title: "Hard", content: "B", jlpt_level: "N2", questions: [] },
-    ]);
+    ], { sourceLicense: "CC BY 4.0" });
 
     expect(reading.report.byLevel.N4).toBe(1);
     expect(reading.report.byLevel.N2).toBe(1);

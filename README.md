@@ -1,6 +1,6 @@
 # Nihongo Path (Japanese Self-Study Platform)
 
-Production-oriented Next.js + Supabase study platform for zero-beginner to JLPT prep.
+A Japanese self-study platform built with Next.js and Supabase, from the first kana characters to JLPT-oriented practice. The current version is a learning prototype, not an official JLPT course or a validated readiness assessment.
 
 ## Stack
 
@@ -13,14 +13,25 @@ Production-oriented Next.js + Supabase study platform for zero-beginner to JLPT 
 - Vitest + Playwright smoke tests
 - pnpm
 
-## Setup
+## Quick start: try the Kana trainer without an account
+
+Requirements: Node.js 20.19+ (CI uses Node.js 20) and pnpm 10 or newer.
 
 ```bash
-pnpm install
+git clone https://github.com/imnothoan/Japanese-N1.git
+cd Japanese-N1
+pnpm install --frozen-lockfile
 cp .env.example .env.local
-# fill env values
 pnpm dev
 ```
+
+Open [http://localhost:3000](http://localhost:3000), then select **Try Kana without an account**. The trainer supports all 46 basic hiragana and 46 basic katakana, provides feedback, and counts distinct correct answers. It does not persist progress without a configured backend.
+
+The included data is a small starter fixture. Additional learning modules need a test Supabase project; they are not a complete N1 question bank.
+
+## Set up database-backed features
+
+Use a disposable development Supabase project rather than a production or shared classroom database. Fill in your own project values in `.env.local`; never commit private keys. Keys named `NEXT_PUBLIC_*` are browser-visible. Server-only keys must remain server-only.
 
 ### Required env
 
@@ -33,15 +44,15 @@ pnpm dev
 
 ## Database
 
+For a fresh disposable Supabase project, apply the two checked-in SQL migrations in the following order and then seed the small fixture. Either use the project's SQL editor, or set the `DATABASE_URL` environment variable in your shell and use the PostgreSQL client:
+
 ```bash
-pnpm db:generate
-pnpm db:migrate
-pnpm db:seed
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0001_initial.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0002_hardening_release.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
 ```
 
-- migration: `supabase/migrations/0001_initial.sql`
-- hardening migration: `supabase/migrations/0002_hardening_release.sql`
-- starter data: `supabase/seed.sql`
+Check that anonymous sign-ins are enabled in your disposable project if you want to exercise onboarding. The existing Drizzle schema scripts are developer tools, not a replacement for the checked-in migrations and their access policies. Do not run schema pushes against a shared or production database. Full database integration still needs a separate end-to-end verification.
 
 ## Scripts
 
@@ -49,7 +60,7 @@ pnpm db:seed
 - `pnpm lint`
 - `pnpm typecheck`
 - `pnpm test`
-- `pnpm test:e2e`
+- `pnpm test:e2e` (first run: `pnpm exec playwright install chromium`)
 - `pnpm db:migrate`
 - `pnpm db:seed`
 
@@ -74,6 +85,10 @@ pnpm db:seed
 - 401 in API routes: ensure user is signed in anonymously or with magic link.
 - Zod env parse error: missing env values in `.env.local`.
 - Empty module pages: run migrations and seed against your Supabase DB.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the local checks, contribution process and content-provenance requirements. See [SECURITY.md](SECURITY.md) before disclosing a security issue.
 
 ## License and third-party content
 

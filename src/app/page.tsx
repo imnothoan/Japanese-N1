@@ -9,8 +9,9 @@ export default function Home() {
         <p className="mt-3 text-slate-600 dark:text-slate-300">
           Structured curriculum, adaptive planning, SM-2 review, full JLPT drills, and analytics.
         </p>
-        <div className="mt-6 flex gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/onboarding" className="rounded-xl bg-blue-600 px-4 py-2 text-white">Start Onboarding</Link>
+          <Link href="/learn/kana" className="rounded-xl border px-4 py-2">Try Kana without an account</Link>
           <Link href="/dashboard" className="rounded-xl border px-4 py-2">Go to Dashboard</Link>
         </div>
       </div>

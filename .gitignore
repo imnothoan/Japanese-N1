@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Keep the documented non-secret example available.
+!.env.example
+
+/playwright-report/
+/test-results/
