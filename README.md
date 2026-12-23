@@ -29,6 +29,21 @@ Open [http://localhost:3000](http://localhost:3000), then select **Try Kana with
 
 The included data is a small starter fixture. Additional learning modules need a test Supabase project; they are not a complete N1 question bank.
 
+## Standalone web demo
+
+To build the Kana trainer as a static website (without Next.js, Supabase, authentication, API keys, or a backend):
+
+```bash
+pnpm demo:build
+pnpm demo:preview
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The build produces `demo-dist/` with relative asset URLs and project and dependency notices. It can be served by a static host under a repository subpath. The demo shares the same Kana trainer and practice logic as the full application. No guest learning records are sent to a backend. The demo is not a full deployment of the JLPT platform.
+
+Browser verification: `pnpm demo:test` after installing Playwright Chromium.
+
+For the repository maintainer, the included **Publish Kana demo to GitHub Pages** workflow is manual, runs from `main` only, and uploads only the static `demo-dist/` output. To publish it, first enable GitHub Actions under Settings → Pages → Source. Then run the workflow on `main`. No database keys, API credentials, real learner data, or paid runners are required. The workflow is intentionally not triggered automatically by every code change.
+
 ## Set up database-backed features
 
 Use a disposable development Supabase project rather than a production or shared classroom database. Fill in your own project values in `.env.local`; never commit private keys. Keys named `NEXT_PUBLIC_*` are browser-visible. Server-only keys must remain server-only.
