@@ -38,7 +38,7 @@ pnpm demo:build
 pnpm demo:preview
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The build produces `demo-dist/` with relative asset URLs and project and dependency notices. It can be served by a static host under a repository subpath. The demo shares the same Kana trainer and practice logic as the full application. No guest learning records are sent to a backend. The demo is not a full deployment of the JLPT platform.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The build produces `demo-dist/` with relative asset URLs and project and dependency notices. It can be served by a static host under a repository subpath. The demo shares the same Kana trainer and practice logic as the full application. It provides English and Vietnamese interfaces, remembers the selected language locally, and preserves guest practice progress when switching languages. No guest learning records are sent to a backend. The demo is not a full deployment of the JLPT platform.
 
 Browser verification: `pnpm demo:test` after installing Playwright Chromium.
 
