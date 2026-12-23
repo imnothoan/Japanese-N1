@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "pause") {
-    const { error } = await supabase.from("mock_test_attempts").update({
+    const { data: attempt, error } = await supabase.from("mock_test_attempts").update({
       paused: true,
       status: "paused",
       remaining_seconds: parsed.data.remainingSeconds,
@@ -81,22 +81,33 @@ export async function POST(request: NextRequest) {
       section_state: parsed.data.sectionState,
       responses: parsed.data.responses,
       updated_at: new Date().toISOString(),
-    }).eq("id", parsed.data.attemptId).eq("user_id", user.id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    }).eq("id", parsed.data.attemptId).eq("user_id", user.id).select("id").maybeSingle();
+    if (error) return NextResponse.json({ error: "Unable to update attempt" }, { status: 500 });
+    if (!attempt) return NextResponse.json({ error: "Attempt not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
   }
 
   if (action === "resume") {
-    const { error } = await supabase.from("mock_test_attempts").update({
+    const { data: attempt, error } = await supabase.from("mock_test_attempts").update({
       paused: false,
       status: "in_progress",
       updated_at: new Date().toISOString(),
-    }).eq("id", parsed.data.attemptId).eq("user_id", user.id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    }).eq("id", parsed.data.attemptId).eq("user_id", user.id).select("id").maybeSingle();
+    if (error) return NextResponse.json({ error: "Unable to update attempt" }, { status: 500 });
+    if (!attempt) return NextResponse.json({ error: "Attempt not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
   }
 
   if (action === "submit_section") {
+    const { data: attempt, error: attemptError } = await supabase
+      .from("mock_test_attempts")
+      .select("id")
+      .eq("id", parsed.data.attemptId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (attemptError) return NextResponse.json({ error: "Unable to verify attempt" }, { status: 500 });
+    if (!attempt) return NextResponse.json({ error: "Attempt not found" }, { status: 404 });
+
     const { error } = await supabase.from("mock_test_section_results").insert({
       attempt_id: parsed.data.attemptId,
       section_name: parsed.data.sectionName,
@@ -108,16 +119,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const { error } = await supabase.from("mock_test_attempts").update({
+  const { data: attempt, error } = await supabase.from("mock_test_attempts").update({
     completed_at: new Date().toISOString(),
     paused: false,
     status: "completed",
     total_score: parsed.data.totalScore,
     total_questions: parsed.data.totalQuestions,
     section_scores: parsed.data.sectionScores,
-  }).eq("id", parsed.data.attemptId).eq("user_id", user.id);
+  }).eq("id", parsed.data.attemptId).eq("user_id", user.id).select("id").maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: "Unable to complete attempt" }, { status: 500 });
+  if (!attempt) return NextResponse.json({ error: "Attempt not found" }, { status: 404 });
 
   await supabase.from("audit_events").insert({
     user_id: user.id,
