@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("core learning pages are reachable", async ({ page }) => {
+  await page.route("https://example.supabase.co/**", (route) => route.abort());
   await page.goto("/");
   await expect(page.getByText("From Kana Zero to JLPT N1 Readiness")).toBeVisible();
   await page.goto("/onboarding");
@@ -17,12 +18,14 @@ test("core learning pages are reachable", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Analytics" })).toBeVisible();
 });
 
-test("critical learner flow surfaces expected states", async ({ page }) => {
+test("local learner flow surfaces expected states without a database", async ({ page }) => {
+  await page.route("https://example.supabase.co/**", (route) => route.abort());
   await page.goto("/onboarding");
-  await page.getByLabel("Exam date").fill("2026-12-06");
+  const futureExam = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Exam date").fill(futureExam);
   await page.getByLabel("Daily minutes").fill("45");
-  await page.getByRole("button", { name: "Save onboarding" }).click();
-  await expect(page.getByText(/Saving|Failed|Saved/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save onboarding" })).toBeEnabled();
+  await expect(page.getByText(/Estimated placement:/)).toBeVisible();
 
   await page.goto("/learn/kana");
   await page.getByPlaceholder("Type romaji").fill("a");
@@ -40,4 +43,29 @@ test("critical learner flow surfaces expected states", async ({ page }) => {
 
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+});
+
+test("Kana works without an account and does not reward blank answers", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try Kana without an account" }).click();
+  await expect(page.getByRole("heading", { name: "Kana Foundation" })).toBeVisible();
+  const answer = page.getByRole("textbox", { name: "Romaji" });
+  const check = page.getByRole("button", { name: "Check", exact: true });
+  await expect(check).toBeDisabled();
+  await expect(page.getByTestId("current-kana")).toHaveText("あ");
+  for (const [kana, romaji] of [["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],["か","ka"]]) {
+    await expect(page.getByTestId("current-kana")).toHaveText(kana);
+    await answer.fill(romaji);
+    await answer.press("Enter");
+    await expect(page.getByRole("status")).toHaveText(`Correct: ${kana} = ${romaji}.`);
+  }
+  await expect(page.getByText("Score: 6 / 92")).toBeVisible();
+  await page.getByRole("button", { name: "Katakana", exact: true }).click();
+  await expect(page.getByTestId("current-kana")).toHaveText("ア");
+  await answer.fill("wrong");
+  await check.click();
+  await expect(page.getByRole("status")).toHaveText("Try again: ア = a.");
+  await expect(page.getByText("Score: 6 / 92")).toBeVisible();
+  await page.getByRole("button", { name: "Hiragana", exact: true }).click();
+  await expect(page.getByTestId("current-kana")).toHaveText("き");
 });

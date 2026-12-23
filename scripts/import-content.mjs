@@ -1,17 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isOpenLicenseApproved } from "../src/lib/content-license.mjs";
 
 const [,, sourcePath, contentType, sourceName, sourceLicenseArg] = process.argv;
 
 if (!sourcePath || !contentType || !sourceName) {
-  console.error("Usage: node scripts/import-content.mjs <file.json> <content-type> <source-name> [source-license]");
+  console.error("Usage: node scripts/import-content.mjs <file.json> <content-type> <source-name> <source-license>");
   process.exit(1);
 }
 
-const approvedLicenseTokens = ["CC0", "CC BY", "CC-BY", "CC BY-SA", "CC-BY-SA", "EDRDG", "MIT"];
 const sourceLicense = sourceLicenseArg ?? "Unknown";
-const normalizedLicense = sourceLicense.trim().toUpperCase();
-const licenseApproved = approvedLicenseTokens.some((token) => normalizedLicense.includes(token));
+const licenseApproved = isOpenLicenseApproved(sourceLicense);
 
 const normalizeText = (value) => (typeof value === "string" ? value.trim() : "");
 const normalizeLevel = (value) => {
@@ -69,7 +68,7 @@ const normalizers = {
   },
 };
 
-if (!normalizers[contentType]) {
+if (!Object.hasOwn(normalizers, contentType)) {
   console.error(`Unsupported content type: ${contentType}`);
   process.exit(1);
 }
@@ -82,7 +81,7 @@ if (!Array.isArray(payload)) {
 
 const stats = {
   sourceName,
-  sourcePath: path.resolve(sourcePath),
+  sourcePath: path.relative(process.cwd(), path.resolve(sourcePath)),
   contentType,
   totalRecords: payload.length,
   acceptedRecords: 0,
@@ -99,7 +98,7 @@ const seen = new Set();
 const rows = [];
 
 for (const row of payload) {
-  const normalized = normalizers[contentType](row);
+  const normalized = row && typeof row === "object" && !Array.isArray(row) ? normalizers[contentType](row) : null;
   if (!normalized) {
     stats.missingRequired += 1;
     continue;
@@ -137,17 +136,25 @@ const reportDir = path.resolve("data/reports");
 fs.mkdirSync(outputDir, { recursive: true });
 fs.mkdirSync(reportDir, { recursive: true });
 
-const acceptedRows = licenseApproved ? rows : [];
+const acceptedRows = stats.qualityGatePassed ? rows : [];
 const ndjsonOutput = acceptedRows.map((row) => JSON.stringify(row)).join("\n");
 const outputPath = path.resolve(outputDir, `${contentType}.ndjson`);
-const reportPath = path.resolve(reportDir, `${contentType}-${sourceName.toLowerCase().replaceAll(/\s+/g, "-")}.json`);
+const reportPath = path.resolve(reportDir, `${contentType}-${sourceName.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-") || "source"}.json`);
 
-fs.writeFileSync(outputPath, ndjsonOutput + (ndjsonOutput.length ? "\n" : ""));
+if (stats.qualityGatePassed) {
+  fs.writeFileSync(outputPath, ndjsonOutput + (ndjsonOutput.length ? "\n" : ""));
+}
 fs.writeFileSync(reportPath, `${JSON.stringify(stats, null, 2)}\n`);
 
-console.log(`Prepared ${acceptedRows.length}/${payload.length} records for ${contentType} at ${outputPath}`);
+if (stats.qualityGatePassed) {
+  console.log(`Prepared ${acceptedRows.length}/${payload.length} records for ${contentType} at ${outputPath}`);
+} else {
+  console.warn("Import not written; existing data remains unchanged.");
+}
 if (!licenseApproved) {
   console.warn(`Blocked import because source license is not approved: ${sourceLicense}`);
 }
 console.log(`Quality gate: ${stats.qualityGatePassed ? "PASS" : "FAIL"} (score=${stats.qualityScore})`);
 console.log(`Validation report written to ${reportPath}`);
+
+if (!stats.qualityGatePassed) process.exitCode = 1;

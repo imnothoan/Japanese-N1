@@ -13,6 +13,10 @@ All imported or curated study content must be traceable through `content_sources
 ## Provenance process
 
 1. Register source in `content_sources`.
-2. Run `node scripts/import-content.mjs <file.json> <content-type> <source-name>`.
+2. Review individual source records and attribution, then run `node scripts/import-content.mjs <file.json> <content-type> <source-name> <source-license>` with an explicit supported license label (e.g. `"CC BY 4.0"`). The gate rejects missing, ambiguous, noncommercial and no-derivatives labels. A passing gate is not proof of legal permission. A failed batch preserves prior output and returns exit code 1.
 3. Persist validation stats in `content_import_reports`.
 4. Import normalized NDJSON into the target module table with `content_source_id`.
+
+## Current limitations
+
+The source manifest and April 2026 reports are an initial source inventory, not item-level verification of each material. Before redistributing any third-party material, confirm the exact source record, authorship, license and attribution; in particular, Wikimedia audio needs asset-specific review. Do not treat a source name or a successful import as permission to publish an asset.

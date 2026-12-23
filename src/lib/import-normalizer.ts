@@ -1,3 +1,5 @@
+import { isOpenLicenseApproved } from "./content-license.mjs";
+
 export type ContentType = "kana" | "vocabulary" | "kanji" | "grammar" | "reading" | "listening";
 
 type NormalizationReport = {
@@ -85,22 +87,6 @@ const normalizers: Record<ContentType, (input: Record<string, unknown>) => Norma
   listening: normalizeListening,
 };
 
-const approvedLicenseTokens = [
-  "CC0",
-  "CC BY",
-  "CC-BY",
-  "CC BY-SA",
-  "CC-BY-SA",
-  "EDRDG",
-  "MIT",
-];
-
-const isOpenLicenseApproved = (license?: string) => {
-  if (!license) return true;
-  const normalized = license.trim().toUpperCase();
-  return approvedLicenseTokens.some((token) => normalized.includes(token));
-};
-
 const toQualityScore = (report: Pick<NormalizationReport, "total" | "missingRequired" | "duplicates" | "licenseApproved" | "byLevel">) => {
   if (report.total === 0) return 0;
   const missingPenalty = Math.round((report.missingRequired / report.total) * 50);
@@ -167,5 +153,5 @@ export const normalizeContentBatch = (contentType: ContentType, items: unknown[]
   report.qualityScore = toQualityScore(report);
   const acceptanceRatio = report.total > 0 ? report.accepted / report.total : 0;
   report.qualityGatePassed = report.licenseApproved && acceptanceRatio >= 0.6 && report.qualityScore >= 70;
-  return { rows, report };
+  return { rows: report.qualityGatePassed ? rows : [], report };
 };
