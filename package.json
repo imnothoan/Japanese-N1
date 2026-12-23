@@ -14,7 +14,10 @@
     "db:migrate": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:seed": "psql \"$DATABASE_URL\" -f supabase/seed.sql",
-    "setup": "pnpm install && cp .env.example .env.local"
+    "setup": "pnpm install && cp .env.example .env.local",
+    "demo:build": "vite build --config demo/vite.config.ts",
+    "demo:preview": "vite preview --config demo/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
+    "demo:test": "playwright test --config demo/playwright.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.103.3",
@@ -48,6 +51,7 @@
     "jsdom": "^29.0.2",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "8.0.8",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.4"
   }
